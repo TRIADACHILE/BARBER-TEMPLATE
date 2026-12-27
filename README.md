@@ -21,4 +21,4 @@ Desde la raíz ejecuta `python -m http.server 8000 --bind 127.0.0.1` y abre [la 
 
 ## Publicación
 
-GitHub Pages publica desde `main`. El repositorio es público. Revisa las [pautas de seguridad](SECURITY.md) y las [convenciones de desarrollo](AGENTS.md) antes de integrar. El SQL de ejemplo y las semillas se revisan por separado de la publicación del sitio.
+El [flujo de GitHub Pages](.github/workflows/pages.yml) valida los scripts de `main` y publica únicamente `index.html`, los estilos y el JavaScript. [Abrir la demostración](https://triadachile.github.io/BARBER-TEMPLATE/). El repositorio es público. Revisa las [pautas de seguridad](SECURITY.md) y las [convenciones de desarrollo](AGENTS.md) antes de integrar. El SQL de ejemplo y las semillas se revisan por separado de la publicación del sitio.
