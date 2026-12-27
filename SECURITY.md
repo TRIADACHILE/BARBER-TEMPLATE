@@ -1,54 +1,14 @@
-# SECURITY.md — Barbería Triada (plantilla)
+# Seguridad de la plantilla de barbería
 
-> Estándar **Vibe Engineering** de Tríada · Pilar **Seguridad** del Foundation
-> Kit. Canónico y en la **raíz** del repo. Describe qué está cubierto, qué NO, y
-> qué falta antes de poner esto en producción con datos reales.
+## Acceso y datos
 
-## Estado actual
+El [cliente de Supabase](assets/js/supabase.js) admite autenticación, lectura del catálogo y registro de citas e inscripciones. La interfaz presenta un inicio de sesión cuando ese cliente se inicializa. Si el servicio no se configura, existe una presentación local con los datos de [data.js](assets/js/data.js). Mantén únicamente ejemplos ficticios en esa carpeta y en las semillas.
 
-Hoy es una **demo front-only**: sin backend, sin login, sin datos reales. Los
-datos viven en `assets/js/data.js` y las fotos en `localStorage` del navegador.
-En este estado **no hay superficie de ataque de servidor** — el riesgo es solo
-de presentación (XSS al renderizar texto).
+El control de acceso a datos debe aplicarse en el servidor. Los [esquemas](supabase/02_barberia.sql) describen políticas para catálogo, reservas, inscripciones y CRM. Para conocer el estado de una instalación hay que revisar sus políticas activas y verificar los permisos con cuentas de prueba.
 
-## Lo que YA está cubierto
+## Antes de compartir una adaptación
 
-- **Anti-XSS en el front.** Todo texto dinámico se renderiza con `esc()`
-  (escapa `& < > " '`, incl. la comilla simple). Patrón tomado del kit
-  (`supabase/security.reference.js`). Los handlers usan `data-act` + delegación,
-  nunca `onclick="..."` con datos del usuario.
-- **Backend listo y seguro por diseño** (cuando se conecte): `supabase/01_core.sql`
-  + `supabase/02_barberia.sql` traen **RLS obligatoria** en cada tabla, con un
-  perfil de acceso por caso de uso:
-  - `servicios` → **lectura pública**, escritura solo del dueño (Perfil B).
-  - `citas`, `inscripciones` → **insert anónimo** desde el sitio, lectura/gestión
-    solo del dueño autenticado (Perfil C).
-  - `clientes`, `gastos` → **privadas** del CRM, multi-tenant por `org_id`
-    (Perfil A) + auditoría inmutable en `clientes`.
-  - `org_id` lo estampa el servidor (`set_org_id()`), el front nunca lo manda.
-
-## Lo que NO está cubierto (pendiente para producción)
-
-1. **Autenticación.** El panel de Matías (CRM) hoy es abierto en la demo. En
-   producción va detrás de **Supabase Auth**; las políticas RLS ya exigen
-   `authenticated` para leer la cartera/agenda/finanzas.
-2. **Rate-limit / CAPTCHA en formularios públicos.** El insert anónimo de
-   `citas` e `inscripciones` **no tiene throttle nativo** → es spameable. Antes
-   de publicar: hCaptcha/Turnstile en los formularios o una Edge Function con
-   límite por IP. (Anotado también en `02_barberia.sql`.)
-3. **Versión pineada de Supabase JS.** Usar la versión EXACTA (no el major
-   flotante `@2`) como muestra `security.reference.js`.
-4. **CSP.** Agregar Content-Security-Policy al servir en producción.
-
-## Checklist antes de conectar datos reales
-
-- [ ] Correr `01_core.sql` y `02_barberia.sql` en el proyecto Supabase.
-- [ ] Confirmar que **todas** las tablas tienen `enable row level security`.
-- [ ] Activar Supabase Auth para el CRM.
-- [ ] CAPTCHA/rate-limit en reservas e inscripción.
-- [ ] anon key pública pero RLS verificada (la seguridad la da la RLS, no ocultar la key).
-- [ ] CSP + HTTPS en el hosting.
-
-## Reportar un problema
-
-Escribir a Tríada. No abras un issue público con detalles de una vulnerabilidad.
+- Conserva en el navegador únicamente la configuración publicable. Guarda claves privadas, contraseñas y credenciales de servicio fuera del repositorio.
+- Prueba formularios y permisos en un entorno de ensayo. Revisa la validación de campos, la protección contra envíos automatizados y el aislamiento entre organizaciones.
+- Escapa el texto dinámico y revisa las imágenes almacenadas en el navegador antes de compartir un equipo.
+- Reporta los incidentes en un canal privado del equipo, sin adjuntar datos de clientes a incidencias públicas.

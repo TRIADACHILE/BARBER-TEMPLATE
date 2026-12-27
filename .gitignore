@@ -1,0 +1,23 @@
+# Configuración privada y archivos locales
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.secret
+config.local.js
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+node_modules/
+__pycache__/
+*.log
+*.bak
+*.tmp
+*.swp

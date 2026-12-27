@@ -1,61 +1,14 @@
-# AGENTS.md — Barbería Triada (plantilla)
+# Desarrollo de la plantilla de barbería
 
-> Estándar **Vibe Engineering** de Tríada. Este archivo es canónico y vive en la
-> **raíz** del repo. Léelo antes de tocar el código. Objetivo: que cualquier
-> agente (o persona) trabaje con **criterio de ingeniería**, no a tientas
-> (anti vibe-coding).
+Consulta el [mapa del proyecto](README.md) y el [alcance de seguridad](SECURITY.md). El sitio se publica desde la raíz en GitHub Pages. Los scripts clásicos se cargan en el orden definido en [index.html](index.html), incluido el cliente externo de Supabase.
 
-## Qué es
+## Convenciones
 
-Plantilla de **plataforma para barbería** (producto try-before-buy de Tríada).
-Showcase navegable con 5 superficies: Hub, Sitio web, Reservas, Cursos y CRM,
-envuelto en un riel para cambiar dispositivo / paleta / tema / íconos.
+- Usa el estado de la aplicación y sus funciones de renderizado. Conserva el foco y la posición de desplazamiento al actualizar la vista.
+- Escapa el contenido dinámico con `esc()`. Mantén los eventos delegados mediante `data-act` y `data-arg`.
+- Usa las variables de tema y de marca. Los colores de las paletas se declaran en `data.js` y las variables de marca en `brand.css`.
+- Mantén los datos de prueba en `data.js` y las operaciones remotas en `supabase.js`. Evita datos de clientes en capturas o archivos de ejemplo.
 
-Origen del diseño: prototipo de **Claude Design** ("Barberia Triada.dc.html"),
-reimplementado a **vanilla** (sin el runtime de Design Code).
+## Comprobación local
 
-## Stack y principios
-
-- **Vanilla JS + CSS, sin build ni dependencias.** Scripts **clásicos** (no ES
-  modules) a propósito: el `index.html` abre por doble clic y también sirve en
-  Vercel. No introducir un bundler ni `type="module"` sin una razón fuerte.
-- **Reactividad mínima propia:** `estado → render (string HTML) → bind
-  (delegación de eventos)`. Un solo `setState` re-renderiza `#app`; el foco y el
-  scroll se preservan a mano (ver `App.render`).
-- **Foundation Kit como base.** La marca vive en `assets/css/brand.css`
-  (pilar Marca) y la seguridad en `supabase/` + el patrón anti-XSS (pilar
-  Seguridad). No dupliques tokens: el default de marca sale del kit.
-
-## Reglas al editar
-
-1. **Texto de usuario SIEMPRE escapado.** Todo dato dinámico pasa por `esc()`
-   (`app.js`). Nunca interpolar datos crudos en `innerHTML`. Para handlers usar
-   `data-act` / `data-arg` + delegación — **nunca** `onclick="..."` inline con
-   datos.
-2. **Estilos:** el diseño usa estilos inline (vienen del prototipo). Si agregas
-   componentes nuevos, prefiere las clases del kit (`.btn`, `.card`, `.input`…)
-   en `components.css`.
-3. **Colores/temas:** usar las variables del showcase (`--accent`, `--app-bg`,
-   `--surface`, `--ink`, `--txt*`, `--border*`…). No hardcodear hex salvo en
-   `data.js` (paletas/temas) o `brand.css`.
-4. **Datos de demo:** viven en `data.js`. En producción se reemplazan por
-   Supabase (`supabase/02_barberia.sql`). No mezclar lógica de negocio real en
-   el render.
-5. **Verifica lo que tocas.** Sirve la página (`npx serve .`) y revisa consola
-   (0 errores) + las 5 superficies antes de dar algo por "funciona".
-
-## Cómo correr
-
-```bash
-npx serve .        # luego abrir http://localhost:3000
-# o simplemente abrir index.html
-```
-
-## Archivos clave
-
-- `assets/js/app.js` — estado, helpers (`esc`, `clp`, `compute`), CSS vars.
-- `assets/js/app.render.js` — riel + Hub + Sitio web + Reservas.
-- `assets/js/app.render2.js` — Cursos + CRM + overlays + `mount`/`bind`/acciones.
-- `assets/js/data.js` — catálogo, cartera, finanzas, `SHOP`.
-- `assets/js/image-slot.js` — `<image-slot>` (drag&drop, localStorage).
-- `assets/css/brand.css` — **único** archivo de re-skin por cliente.
+Sirve la carpeta en la dirección de desarrollo del README. Revisa inicio, sitio, reservas, cursos y CRM en escritorio y móvil. Comprueba la consola y prueba los envíos únicamente con un entorno autorizado.
